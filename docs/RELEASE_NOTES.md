@@ -1,16 +1,107 @@
 # Release notes — OpenFreebuds fork 0.18.1
 
-Suggested release title:
+Suggested release title (EN): `OpenFreebuds 0.18.1 (fork) — connect popup with real HUAWEI animations`
+Заголовок для GitHub (RU): `OpenFreebuds 0.18.1 (форк) — попап подключения с реальными анимациями HUAWEI`
 
-```
-OpenFreebuds 0.18.1 (fork) — connect popup with real HUAWEI animations
-```
+Tag / тег: `v0.18.1-fork.1`
 
-Suggested tag: `v0.18.1-fork.1`
+Всё, что ниже — готовое описание релиза: сначала русская версия, затем английская.
 
 ---
 
-## What this is
+## Русский
+
+### Что это
+
+**Неофициальный бесплатный форк** [OpenFreebuds](https://github.com/melianmiko/OpenFreebuds)
+от MelianMiko, на основе апстрима **0.18.1**. Вся заслуга за оригинальное
+приложение, реализацию Bluetooth-протокола, драйверы и интерфейс принадлежит
+оригинальному автору. Апстрим эту сборку не поддерживает.
+
+### Что нового в этом форке
+
+**Попап подключения с реальной анимацией HUAWEI**
+
+- 39 анимаций для 10 моделей / всех расцветок (FreeBuds Pro 5 / 4 / 3 / 2 / Pro,
+  FreeBuds 6i / 3, FreeBuds Studio, FreeLace Pro 2, FreeClip 2) и 67 статичных
+  рендеров для моделей без видео в ресурсах HUAWEI;
+- три варианта в Настройках → Интерфейс → *Попап подключения*:
+  - **OpenFreebuds style** — оригинальный попап только с зарядом, без картинки;
+  - **HUAWEI style** — большая карточка как в мобильном HUAWEI Audio: рендер
+    устройства и индикаторы заряда под левым наушником, правым и кейсом;
+  - **Dynamic Island** — чёрная «пилюля» у верхнего края экрана;
+- позиция попапа: снизу или сверху экрана;
+- автоматическое определение расцветки по TLV device-info `0x19` (submodel id),
+  например FreeBuds Pro 5: `01` белый, `07` фиолетовый, `0e` тёмный,
+  `14` специальный, `17` розово-золотой;
+- анимации 30 fps, карточка висит ровно один полный цикл; старый попап низкого
+  заряда подавляется на 20 секунд после попапа подключения.
+
+**Дополнительно для FreeBuds Pro 5**
+
+- жесты сжатия (pinch): одно / два / три сжатия, варианты во время звонка,
+  удержание с отдельными действиями для левого и правого наушника;
+- действия тройного тапа;
+- действия «AI-клавиши» по долгому нажатию: циклическое переключение шума,
+  голосовой помощник, быстрое аудио;
+- исправленные пресеты эквалайзера (Bass / Balanced / Voice / Classical).
+
+**Отображение заряда**
+
+- фиксированные слоты под левым наушником, правым наушником и кейсом;
+- показываются только реально полученные уровни, ничего не выдумывается;
+- один индикатор по центру для устройств без TWS (Studio, FreeLace).
+
+**Исправления Windows / драйверов**
+
+- нормализация Bluetooth-адресов, поиск Bluetooth Command Line Tools в профиле
+  пользователя, убран дублирующийся обработчик `StateInEar`, исправлено
+  сопоставление модели и ассета.
+
+### Файлы релиза
+
+| Файл | Описание |
+| --- | --- |
+| `openfreebuds_0.18.1_x86_64_windows.exe` | установщик Windows x86_64 (нужны права администратора) |
+| `openfreebuds_0.18.1_x86_64_windows_portable.exe` | портативная версия Windows x86_64 |
+| `openfreebuds-0.18.1-py3-none-any.whl` | Python wheel — **без анимаций попапа** |
+| `openfreebuds-0.18.1.tar.gz` | архив исходников — **без анимаций попапа** |
+| `SHA256SUMS.txt` | SHA-256 для всех файлов выше |
+
+Windows-сборки содержат анимации попапа. В исходниках репозитория медиа HUAWEI
+нет, а wheel/sdist собраны без них — приложение работает, но карточка не
+показывает рендер устройства; анимации можно сгенерировать скриптом
+`scripts/fetch_popup_clips.py`.
+
+### Уведомления
+
+- **Неофициальная бесплатная фанатская сборка.** Не связана с HUAWEI или HONOR,
+  не одобрена и не поддерживается ими. Все торговые марки принадлежат владельцам;
+- рендеры и анимации устройств — **собственность HUAWEI**, взяты с публичного CDN
+  HUAWEI, используются только для иллюстрации и **не покрываются GPL-3.0**.
+  По требованию правообладателя будут убраны из будущих сборок;
+- само приложение распространяется под **GPL-3.0**. Исходники:
+  <https://github.com/MrRedFoxxx/OpenFreebuds>;
+- оригинальный проект: <https://github.com/melianmiko/OpenFreebuds>.
+  Если нравится приложение — поддержи оригинального автора.
+
+### Проверено
+
+- Windows 11 x86_64;
+- HUAWEI FreeBuds Pro 5 (HarmonyOS 7.0.0.350), тёмная расцветка;
+- заряд, шумоподавление, эквалайзер, жесты, попап подключения.
+
+### Поддержка
+
+Баги: <https://github.com/MrRedFoxxx/OpenFreebuds/issues>
+Только по этому форку — баги, которые есть и в апстриме, лучше писать туда:
+<https://github.com/melianmiko/OpenFreebuds/issues>.
+
+---
+
+## English
+
+### What this is
 
 An **unofficial, non-commercial fork** of
 [OpenFreebuds](https://github.com/melianmiko/OpenFreebuds) by MelianMiko,
@@ -18,7 +109,7 @@ based on upstream **0.18.1**. All credit for the original application,
 Bluetooth protocol implementation, drivers and UI belongs to the original
 author. This build is not supported by upstream.
 
-## What's new in this fork
+### What's new in this fork
 
 **Connect popup with the real HUAWEI product animation**
 
@@ -57,7 +148,7 @@ author. This build is not supported by upstream.
   user profile, duplicate `StateInEar` handler fix, correct model-name → asset
   matching.
 
-## Assets in this release
+### Assets in this release
 
 | File | Description |
 | --- | --- |
@@ -73,26 +164,26 @@ wheel/sdist are built without them. From the wheel/sdist the app still works,
 the popup just shows no product render; the animations can be regenerated with
 `scripts/fetch_popup_clips.py`.
 
-## Notices
+### Notices
 
 - **Unofficial, non-commercial fan build.** Not affiliated with, endorsed by or
   supported by HUAWEI or HONOR. All trademarks belong to their owners;
-- Device renders and animation clips are **copyright HUAWEI**, obtained from
+- device renders and animation clips are **copyright HUAWEI**, obtained from
   HUAWEI's publicly accessible device resource CDN, used for illustrative
   purposes only and are **not covered by GPL-3.0**. They will be removed from
   future builds on request of the rights holder;
-- The application itself is licensed under **GPL-3.0**. Source code:
+- the application itself is licensed under **GPL-3.0**. Source code:
   <https://github.com/MrRedFoxxx/OpenFreebuds>;
-- Original project and author: <https://github.com/melianmiko/OpenFreebuds>.
+- original project and author: <https://github.com/melianmiko/OpenFreebuds>.
   If you like this app, support the original author.
 
-## Tested
+### Tested
 
 - Windows 11 x86_64;
 - HUAWEI FreeBuds Pro 5 (HarmonyOS 7.0.0.350), dark colourway;
 - battery display, noise control, equalizer, gestures, connect popup.
 
-## Support
+### Support
 
 Issues: <https://github.com/MrRedFoxxx/OpenFreebuds/issues>
 Fork-specific bugs only — bugs that also exist in upstream should go to

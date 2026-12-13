@@ -14,6 +14,9 @@ with a richer connect popup and extra support for newer models</p>
 <a href="https://github.com/MrRedFoxxx/OpenFreebuds/releases"><b>💿 Download binaries</b></a>
 | <a href="https://github.com/melianmiko/OpenFreebuds"><b>Upstream project</b></a>
 </p>
+<p>
+<b>🇬🇧 English</b> | <a href="./README.ru.md">🇷🇺 Русский</a>
+</p>
 </div>
 
 ## What is this
