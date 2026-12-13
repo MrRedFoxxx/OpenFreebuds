@@ -15,7 +15,7 @@
 | <a href="https://github.com/melianmiko/OpenFreebuds"><b>Оригинальный проект</b></a>
 </p>
 <p>
-<b>🇷🇺 Русский</b> | <a href="./README.md">🇬🇧 English</a>
+<b>🇷🇺 Русский</b> | <a href="./README.md">🇬🇧 English</a> | <a href="./README_zh-CN.md">🇨🇳 中文</a>
 </p>
 </div>
 
