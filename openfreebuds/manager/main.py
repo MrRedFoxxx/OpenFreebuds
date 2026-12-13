@@ -55,6 +55,9 @@ class OfbManager(IOpenFreebuds):
 
     @rpc
     async def start(self, device_name: str, device_address: str):
+        from openfreebuds.utils import clean_bt_address
+
+        device_address = clean_bt_address(device_address)
         await self.stop()
         if device_name not in DEVICE_TO_DRIVER_MAP:
             raise OfbNotSupportedError(f"Unknown device {device_name}")

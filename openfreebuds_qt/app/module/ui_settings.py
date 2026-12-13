@@ -1,5 +1,5 @@
 from PyQt6.QtCore import QLocale
-from PyQt6.QtWidgets import QSystemTrayIcon
+from PyQt6.QtWidgets import QCheckBox, QComboBox, QGridLayout, QGroupBox, QLabel, QPushButton, QSystemTrayIcon
 from qasync import asyncSlot
 
 from openfreebuds import OfbEventKind
@@ -75,6 +75,59 @@ class OfbQtUiSettingsModule(Ui_OfbQtUiSettingsModule, OfbQtCommonModule):
             )
 
         self.low_battery_overlay_test_button.setVisible(bool(getattr(self.ctx.args, "virtual_device", None)))
+        # superseded by the "Show popup on connect" switch in the connect popup group
+        self.battery_overlay_on_connect_toggle.setVisible(False)
+
+        # Connect popup appearance: HUAWEI-style card or compact Dynamic Island
+        self.popup_positions = ["bottom", "top"]
+        self.popup_battery_styles = ["fork", "huawei", "island"]
+        self._build_connect_popup_group()
+
+    def _build_connect_popup_group(self):
+        group = QGroupBox(self.tr("Connect popup card"), self)
+        layout = QGridLayout(group)
+
+        show_toggle = QCheckBox(self.tr("Show popup on connect"), group)
+        show_toggle.setChecked(self.config.get("ui", "device_card_on_connect", True))
+        show_toggle.toggled.connect(self.on_device_card_on_connect_toggle)
+        layout.addWidget(show_toggle, 0, 0, 1, 2)
+
+        layout.addWidget(QLabel(self.tr("Position"), group), 1, 0)
+        self.popup_position_picker = QComboBox(group)
+        self.popup_position_picker.addItems([
+            self.tr("Bottom of screen"),
+            self.tr("Top of screen"),
+        ])
+        position = self.config.get("ui", "connect_popup_position", "bottom")
+        self.popup_position_picker.setCurrentIndex(self.popup_positions.index(position))
+        self.popup_position_picker.currentIndexChanged[int].connect(self.on_popup_position_choose)
+        layout.addWidget(self.popup_position_picker, 1, 1)
+
+        layout.addWidget(QLabel(self.tr("Battery display"), group), 2, 0)
+        self.popup_battery_picker = QComboBox(group)
+        self.popup_battery_picker.addItems([
+            self.tr("OpenFreebuds style (no product image)"),
+            self.tr("HUAWEI style (like phone)"),
+            self.tr("Dynamic Island (top edge)"),
+        ])
+        style = self.config.get("ui", "connect_popup_battery_style", "fork")
+        if style not in self.popup_battery_styles:
+            style = "fork"
+        self.popup_battery_picker.setCurrentIndex(self.popup_battery_styles.index(style))
+        self.popup_battery_picker.currentIndexChanged[int].connect(self.on_popup_battery_style_choose)
+        layout.addWidget(self.popup_battery_picker, 2, 1)
+
+        preview = QPushButton(self.tr("Preview connect popup"), group)
+        preview.clicked.connect(self.on_device_card_preview)
+        layout.addWidget(preview, 3, 0, 1, 2)
+
+        self.verticalLayout.addWidget(group)
+        self._update_position_availability()
+
+    def _update_position_availability(self):
+        # the Dynamic Island always hangs from the top edge, position makes no sense
+        style = self.popup_battery_styles[self.popup_battery_picker.currentIndex()]
+        self.popup_position_picker.setEnabled(style != "island")
 
     async def update_ui(self, event: OfbCoreEvent):
         if not event.kind_match(OfbEventKind.QT_SETTINGS_CHANGED):
@@ -128,6 +181,27 @@ class OfbQtUiSettingsModule(Ui_OfbQtUiSettingsModule, OfbQtCommonModule):
     @asyncSlot()
     async def on_low_battery_overlay_test(self):
         await self.ctx.tray.show_low_battery_overlay_preview()
+
+    @asyncSlot(bool)
+    async def on_device_card_on_connect_toggle(self, value: bool):
+        self.config.set("ui", "device_card_on_connect", value)
+        self.config.save()
+
+    @asyncSlot(int)
+    async def on_popup_position_choose(self, index: int):
+        self.config.set("ui", "connect_popup_position", self.popup_positions[index])
+        self.config.save()
+        self._update_island_availability()
+
+    @asyncSlot(int)
+    async def on_popup_battery_style_choose(self, index: int):
+        self.config.set("ui", "connect_popup_battery_style", self.popup_battery_styles[index])
+        self.config.save()
+        self._update_position_availability()
+
+    @asyncSlot()
+    async def on_device_card_preview(self):
+        await self.ctx.tray.show_device_card_preview()
 
     @asyncSlot(int)
     async def on_language_choose(self, index: int):

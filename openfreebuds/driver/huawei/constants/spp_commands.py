@@ -19,3 +19,7 @@ CMD_DUAL_CONNECT_ENUMERATE = b"\x2b\x31"
 CMD_DUAL_CONNECT_PREFERRED_WRITE = b"\x2b\x32"
 CMD_DUAL_CONNECT_EXECUTE = b"\x2b\x33"
 CMD_DUAL_CONNECT_CHANGE_EVENT = b"\x2b\x36"
+
+# Pinch (light press) gestures, FreeBuds Pro 5
+CMD_PINCH_READ = b"\x2b\x93"
+CMD_PINCH_WRITE = b"\x2b\x92"

@@ -62,6 +62,8 @@ class OfbQtGesturesModule(Ui_OfbQtGesturesModule, OfbQtCommonModule):
             "tap_action_off": self.tr("Disabled"),
             "tap_action_pause": self.tr("Play/pause"),
             "tap_action_prev": self.tr("Prev track"),
+            "tap_action_reject": self.tr("Reject call"),
+            "tap_action_short_audio": self.tr("Quick play"),
             "tap_action_switch_device": self.tr("Switch device"),
             "tap_action_switch_anc": self.tr("Switch noise control mode"),
         }
@@ -124,6 +126,55 @@ class OfbQtGesturesModule(Ui_OfbQtGesturesModule, OfbQtCommonModule):
                                      label=self.swipe_label,
                                      left_combo=self.swipe_left,
                                      is_separate=False))
+
+        # FreeBuds Pro 5 pinch (light press) gestures. Added at runtime because
+        # they only exist on this model (and its successors).
+        self._add_dynamic_row("pinch_once", self.tr("Press once"))
+        self._add_dynamic_row("pinch_twice", self.tr("Press twice"))
+        self._add_dynamic_row("pinch_three", self.tr("Press three times"))
+        self._add_dynamic_row("pinch_in_call_once", self.tr("Press once (in call)"))
+        self._add_dynamic_row("pinch_in_call_twice", self.tr("Press twice (in call)"))
+        self._add_dynamic_row("pinch_hold", self.tr("Press and hold"), w_right=True)
+
+    def _insert_grid_row(self, index: int):
+        """QGridLayout has no row insertion, so shift everything by hand."""
+        layout = self.gridLayout
+        entries = []
+        for i in range(layout.count()):
+            item = layout.itemAt(i)
+            row, column, row_span, column_span = layout.getItemPosition(i)
+            entries.append((item, row, column, row_span, column_span))
+        for item, _, _, _, _ in entries:
+            layout.removeItem(item)
+        for item, row, column, row_span, column_span in entries:
+            layout.addItem(item, row + 1 if row >= index else row,
+                           column, row_span, column_span)
+
+    def _add_dynamic_row(self, prefix: str, title: str, w_right: bool = False):
+        index = max(0, self.gridLayout.rowCount() - 1)
+        self._insert_grid_row(index)
+
+        label = QLabel(title, self)
+        self.gridLayout.addWidget(label, index, 0, 1, 1)
+
+        left = QComboBox(self)
+        right = None
+        if w_right:
+            self.gridLayout.addWidget(left, index, 1, 1, 1)
+            right = QComboBox(self)
+            self.gridLayout.addWidget(right, index, 2, 1, 1)
+        else:
+            self.gridLayout.addWidget(left, index, 1, 1, 2)
+
+        row = _UiRow(grid=self.gridLayout,
+                     settings_prefix=prefix,
+                     ui_names_map=self.gesture_names,
+                     label=label,
+                     left_combo=left,
+                     right_combo=right,
+                     is_separate=w_right)
+        # setup_gesture_ui() registers the row in _ui_rows and connects signals
+        self.setup_gesture_ui(row)
 
     async def update_ui(self, event: OfbCoreEvent):
         if not event.is_changed("action") and not event.kind_match(OfbEventKind.DEVICE_CHANGED):

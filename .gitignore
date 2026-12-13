@@ -19,3 +19,15 @@
 # Portable mode data
 /data
 /is_portable
+
+# Test caches
+.pytest_cache
+
+# HUAWEI device art is not distributed with the repo:
+# download it locally with scripts/fetch_popup_clips.py
+/openfreebuds_qt/assets/popup/*.webp
+/openfreebuds_qt/assets/popup/*.png
+/docs/img/fork_*.png
+
+# PDM build leftovers
+/.pdm-build

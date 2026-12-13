@@ -1,60 +1,135 @@
 <div align="center">
 <img src="docs/logo.png" width="192px" alt="" />
-<h1>OpenFreebuds</h1>
-<p>Desktop application to manage wireless headphones from HUAWEI/Honor</p>
+<h1>OpenFreebuds <small>(fork)</small></h1>
+<p>Desktop application to manage wireless headphones from HUAWEI/Honor<br/>
+with a richer connect popup and extra support for newer models</p>
 <p>
-<img src="https://img.shields.io/github/v/release/melianmiko/openfreebuds" alt="Last release"/>
-<img src="https://img.shields.io/aur/last-modified/openfreebuds" alt="Last AUR release"/>
-<a href="https://github.com/melianmiko/OpenFreebuds/actions/workflows/on_push.yml">
-<img src="https://github.com/melianmiko/OpenFreebuds/actions/workflows/on_push.yml/badge.svg" alt="Test build status"/>
+<img src="https://img.shields.io/github/v/release/MrRedFoxxx/OpenFreebuds" alt="Fork release"/>
+<img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License"/>
+<a href="https://github.com/MrRedFoxxx/OpenFreebuds/actions/workflows/on_push.yml">
+<img src="https://github.com/MrRedFoxxx/OpenFreebuds/actions/workflows/on_push.yml/badge.svg" alt="Build status"/>
 </a>
 </p>
 <p>
-<a href="https://mmk.pw/en/openfreebuds"><b>💿 Download binaries</b></a> | <a href="https://mmk.pw/en/openfreebuds/help/"><b>❓ FAQ</b></a>
-</p>
-<p>
-<img alt="Tray menu preview" src="docs/preview_0.png" />
+<a href="https://github.com/MrRedFoxxx/OpenFreebuds/releases"><b>💿 Download binaries</b></a>
+| <a href="https://github.com/melianmiko/OpenFreebuds"><b>Upstream project</b></a>
 </p>
 </div>
 
-This application allows to control HUAWEI FreeBuds earphone settings from PC. Check exact battery level, toggle noise cancellation, control built-in equalizer, change gestures, and all other in-device settings and features are now available without official mobile application.
+## What is this
 
-Features
----------
+This is a **personal fork** of the excellent
+[OpenFreebuds](https://github.com/melianmiko/OpenFreebuds) desktop app by
+[MelianMiko](https://mmk.pw/en/).
 
-- Dynamic system tray icon that shows current active noise cancellation mode and battery level;
-- Tray menu with battery levels and active noise cancellation settings;
-- Optional separate numeric tray icons for the left earbud, right earbud, and charging case;
-- Ability to change voice language (not all devices supported);
-- Device settings dialog, eg. change equalizer preset, gesture actions, etc;
-- Built-in HTTP-server for remote control & scripting;
-- Built-in global hotkeys support (for Windows and Xorg-Linux)
+- **Based on:** upstream release **0.18.1** (source at that tag);
+- **Original author:** MelianMiko — all credit for the core application,
+  Bluetooth protocol implementation, drivers and UI belongs to them;
+- **License:** GPL-3.0, same as upstream;
+- **Status:** personal/experimental. It is not an official OpenFreebuds release,
+  upstream does not support it, bugs in the fork are mine.
+
+The fork keeps the whole upstream feature set and adds the things below,
+mostly around the "device connected" experience and FreeBuds Pro 5.
+
+## Fork additions
+
+### 1. Connect popup with real HUAWEI product animations
+
+When headphones connect, the app can show a popup with the actual product
+render from HUAWEI's own resources, animated, in the colourway of your device.
+
+- **39 animation clips** for 10 models / all colourways (FreeBuds Pro 5 / 4 / 3 / 2 / Pro,
+  FreeBuds 6i / 3, FreeBuds Studio, FreeLace Pro 2, FreeClip 2), plus
+  **67 static renders** for models without a video in HUAWEI's resources.
+- **Three appearances** (Settings → Interface → *Connect popup card*):
+  - **OpenFreebuds style** — the original battery-only popup, no product image;
+  - **HUAWEI style** — the big card from the HUAWEI Audio mobile app: product
+    render with charging-case and earbud battery gauges under each object;
+  - **Dynamic Island** — a black notch-shaped pill attached to the top edge of
+    the screen (shape copied from the mock-up, screen corners are transparent);
+- Popup position: **bottom** or **top** of the screen;
+- Colourway is detected automatically from the device-info TLV `0x19`
+  (submodel id), e.g. FreeBuds Pro 5: `01` white, `07` purple, `0e` dark,
+  `14` special, `17` rose-gold. If a device does not report it, the card falls
+  back to any available render of the model instead of showing nothing;
+- All animations are 30 fps WebP, played with `QMovie`; the card stays on screen
+  for exactly one full loop instead of a fixed timeout;
+- The legacy low-battery popup is suppressed for 20 s after the connect popup
+  so the two do not appear one after another.
+
+> **The animation assets are not distributed with this repository.** They are
+> HUAWEI's copyrighted media. Generate them locally from HUAWEI's public CDN with
+> `python scripts/fetch_popup_clips.py --all` (see below). Without them the app
+> still works — the card simply shows no product render.
+
+### 2. FreeBuds Pro 5 extras
+
+- **Pinch (light press) gestures:** press once / twice / three times,
+  press once / twice during a call, and press-and-hold with separate actions
+  for left and right earbud;
+- **Triple tap** actions;
+- **"AI key" long-press actions:** noise control cycle, voice assistant,
+  quick audio (`0x2B 0x92 / 0x93` and `0x2B 0x16`, verified on a live device);
+- **Corrected equalizer presets:** Bass, Balanced, Voice, Classical
+  (previously some ids were mapped to wrong labels);
+- Protocol details are documented in
+  [docs/devices/HUAWEI_FreeBuds_Pro_5.md](./docs/devices/HUAWEI_FreeBuds_Pro_5.md).
+
+### 3. Battery display fixes
+
+- HUAWEI-style card draws **three fixed slots**: under the left earbud, under
+  the right earbud and under the charging case. Slots are measured from the
+  render, never shifted, and only levels actually reported by the device are
+  drawn (a missing value just leaves its slot empty);
+- non-TWS devices (Studio, FreeLace) get a single centred gauge — they only
+  report an aggregate battery level;
+- all gauges are the same size, battery icon above the percentage.
+
+### 4. Windows / driver fixes
+
+- Bluetooth addresses are normalised (WinRT sometimes reports `(aa:bb:…)`,
+  older configs could store braces) — this used to break driver startup;
+- Bluetooth Command Line Tools are looked up in
+  `%LOCALAPPDATA%\openfreebuds\tools\bin` in addition to the system location,
+  so the portable build can connect/disconnect devices without a system-wide
+  installation;
+- fixed a duplicate `StateInEar` handler in the FreeBuds Pro driver;
+- fixed model-name → asset matching (`FreeLace Pro 2` used to be resolved as
+  `FreeBuds Pro 2`, HONOR Earbuds 2/2 SE/2 Lite now map to FreeBuds 4i art).
+
+### 5. Tools for regenerating the assets
+
+The popup art is not hand-made; everything can be regenerated from HUAWEI's
+public CDN:
+
+| Script | Purpose |
+| --- | --- |
+| `scripts/fetch_popup_clips.py` | download every colourway pack, measure the content box, convert clips to WebP |
+| `scripts/video_to_webp.py` | crop, chroma-key and convert a single MP4 to animated WebP |
+| `scripts/lottie_to_webp.py` | render Lottie JSON into animated WebP |
+
+```bash
+# all models, all colourways (requires ffmpeg, Pillow, numpy)
+python scripts/fetch_popup_clips.py --all --jobs 8
+```
+
+## Features inherited from upstream
+
+- Dynamic tray icon with current noise control mode and battery level;
+- Tray menu with battery levels and noise control;
+- Optional numeric tray icons for left earbud, right earbud and case;
+- Device settings dialog: equalizer, gestures, auto-pause, dual connect,
+  low-latency mode, voice language, sound quality;
+- Built-in HTTP server for remote control and scripting;
+- Global hotkeys (Windows and Xorg-Linux).
 
 ![Settings preview](docs/preview_1.png)
 
-### Battery tray indicators
+## Device compatibility
 
-Enable **Application → Tray battery → Show battery percentages in the system tray**
-to display each reported earbud/case level as a separate number, without a `%` sign.
-The indicators are disabled by default. Each indicator has independent text and
-background colors, optional transparency, Normal/Bold font weight (Bold by default),
-and text size from 50% to 100% of the largest size that fits its tray icon. The preview uses sample battery levels;
-changes are saved and applied immediately.
-
-Hover over an indicator to identify the earbud or case. Left-click opens the
-settings window, and right-click opens the existing tray menu. Indicators hide
-when disconnected, disabled, or when their individual battery level is unavailable.
-Devices reporting only an aggregate battery level do not get additional indicators.
-
-The desktop controls tray visibility and ordering. On Windows, indicators may
-initially appear in the hidden-icons (`^`) menu. The application creates them in
-left/right/case order, but cannot force their final position in the Windows tray.
-
-Device compatibility
-------------------------
-
-See device page to get information about supported features.
-If your device isn't listed here, you could try to use it with profile for other model.
+Same as upstream 0.18.1. See the per-device pages for the exact feature list;
+if your model is not listed, try a profile of a similar one.
 
 - [HUAWEI FreeBuds 3](./docs/devices/HUAWEI_FreeBuds_3.md)
 - [HUAWEI FreeBuds 4i](./docs/devices/HUAWEI_FreeBuds_4i.md)
@@ -65,6 +140,7 @@ If your device isn't listed here, you could try to use it with profile for other
 - [HUAWEI FreeBuds Pro 2](./docs/devices/HUAWEI_FreeBuds_Pro_2.md)
 - [HUAWEI FreeBuds Pro 3](./docs/devices/HUAWEI_FreeBuds_Pro_3.md)
   - **HUAWEI FreeBuds Pro 4** is same
+- [HUAWEI FreeBuds Pro 5](./docs/devices/HUAWEI_FreeBuds_Pro_5.md)
 - [HUAWEI FreeBuds SE](./docs/devices/HUAWEI_FreeBuds_SE.md)
 - [HUAWEI FreeBuds SE 2](./docs/devices/HUAWEI_FreeBuds_SE_2.md)
 - [HUAWEI FreeBuds SE 4 ANC](./docs/devices/HUAWEI_FreeBuds_SE_4.md)
@@ -74,61 +150,88 @@ If your device isn't listed here, you could try to use it with profile for other
 - [HUAWEI FreeLace Pro](./docs/devices/HUAWEI_FreeLace_Pro.md)
 - [HUAWEI FreeLace Pro 2](./docs/devices/HUAWEI_FreeLace_Pro_2.md)
 
-May also work with newer/older devices in same series. If you want to get better compatibility of some model, you could [create Bluetooth traffic dump](https://mmk.pw/en/posts/ofb-contribution/) to help making OpenFreebuds better.
+Notes specific to this fork:
 
-Download & install
------------------
+- **FreeBuds Pro 5** has the extra pinch/triple-tap/AI-key support described above;
+- **FreeBuds 3** popup art is dark on dark, so the card looks low-contrast —
+  known cosmetic issue;
+- **FreeClip (1st generation)** has no popup art yet (only FreeClip 2 assets are
+  included), so its card shows no product image.
 
-Common installation options:
+## Download & install
 
-[![Download for Windows](./docs/img/windows.png)](https://mmk.pw/en/openfreebuds/download/)
-[![Available in FlatHub](./docs/img/flathub.png)](https://flathub.org/apps/pw.mmk.OpenFreebuds)
+Built by this fork, available on the fork's releases page:
 
-All installation options:
+| File | Description |
+| --- | --- |
+| `openfreebuds_<version>_x86_64_windows.exe` | Windows x86_64 installer (requires administrator) |
+| `openfreebuds_<version>_x86_64_windows_portable.exe` | Windows x86_64 portable, no installation needed |
+| `openfreebuds-<version>-py3-none-any.whl` | Python wheel (`pip install`), any OS |
+| `openfreebuds-<version>.tar.gz` | Source distribution |
 
-| Platform                                   | Package manager                                                                            | Command / Link                                                                               |
-|--------------------------------------------|--------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|
-| ![](./docs/img/i_win32.png) Windows        | Direct install                                                                             | [Website](https://mmk.pw/en/openfreebuds/download) or [releases](./releases)                 |
-| ![](./docs/img/i_win32.png) Windows¹       | [Winget](https://learn.microsoft.com/en-us/windows/package-manager/winget/) (preinstalled) | <pre>winget install MelianMiko.OpenFreebuds</pre>                                            |
-| ![](./docs/img/i_win32.png) Windows¹       | [Scoop](https://scoop.sh/)                                                                 | <pre>scoop bucket add extras<br/>scoop install openfreebuds</pre>                            |
-| ![](./docs/img/i_linux.png) Any linux      | [Flathub](https://flathub.org/apps/pw.mmk.OpenFreebuds)                       | <pre>flatpak install pw.mmk.OpenFreebuds</pre>                                               |
-| ![](./docs/img/i_debian.png) Debian/Ubuntu | APT                                                                                        | <pre>curl -s https://st.mmk.pw/debiansetup \| sudo bash -<br/>sudo apt install openfreebuds</pre> |
-| ![](./docs/img/i_fedora.png) Fedora | DNF | <pre>sudo dnf config-manager addrepo \\<br/>    --from-repofile https://st.mmk.pw/melianmiko.repo<br/>sudo dnf install openfreebuds</pre> |
-| ![](./docs/img/i_arch.png) ArchLinux       | [Yay](https://github.com/Jguer/yay) for AUR                                                | <pre>yay -S openfreebuds</pre>                                                               |
-| ![](./docs/img/i_nix.png) NixOS¹ 25.11+    | NixPkgs                                                                                    | [openfreebuds](https://search.nixos.org/packages?channel=unstable&query=openfreebuds)        |
+The source repository does not contain HUAWEI media. Release archives built by
+the fork owner may include the popup animations if they generated them locally;
+that is the responsibility of whoever builds and publishes them.
 
-Most recent `dev`-binaries can be found as [GitHub Actions](https://github.com/melianmiko/OpenFreebuds/actions/workflows/on_push.yml) build artifacts.
+Ready-to-paste release description:
+[docs/RELEASE_NOTES.md](./docs/RELEASE_NOTES.md).
 
-> ¹community-maintained
+Not built by this fork (upstream builds them in CI on Linux/ARM runners):
+aarch64 Windows binaries, `.deb`/`.rpm`/Flatpak packages. Linux users can try the
+wheel, but this fork has not tested the Linux build.
 
-Build from sources
--------------
+The upstream download page (installers, Flatpak, APT/DNF/AUR) is still valid for
+the original app: <https://mmk.pw/en/openfreebuds/download/>
 
-### Build dependencies
+## Build from sources
 
-**Windows 10/11**:
-- [Just](https://github.com/casey/just);
-- [Python](https://www.python.org/downloads/) (3.13+), [PDM](https://pdm-project.org/en/latest/);
-  - Do not Python from Microsoft Store;
-- (optional) [NSIS](https://nsis.sourceforge.io/Download), [UPX](https://upx.github.io/).
+Standard upstream instructions still work:
 
-**Linux**:
-- [Just](https://github.com/casey/just);
-- Python (3.13+), [PDM](https://pdm-project.org/en/latest/);
-- Qt 6.0+ development tools, at least Linguist's `lrelease`.
+1. Install Python 3.13+, [PDM](https://pdm-project.org/en/latest/) and
+   [Just](https://github.com/casey/just);
+2. `pdm install`;
+3. `just start` to run, `just win32` to build Windows installer + portable.
 
-**macOS** (experimental, tested only on Intel-based macOS):
-- [Python](https://www.python.org/downloads/) (3.13+), [PDM](https://pdm-project.org/en/latest/);
-  - PDM with python from website can be added via `pip3 install -U pipx && python3 -m pipx install pdm && python3 -m pipx ensurepath`;
-  - For now, if using python from homebrew, you must symlink it to `python` since scripts doesn't use `python3` command;
-- [Just](https://github.com/casey/just) (`brew install just`);
-- Qt 6.0+ development tools, at least Linguist's `lrelease` (`brew install qttools`).
+Notes for this fork:
 
-### Prepare environment
+- Popup assets are **not committed** (they are HUAWEI's media, see the note in
+  "Fork additions"). Generate them before building a release with animations:
+  `python scripts/fetch_popup_clips.py --all --jobs 8` (needs `ffmpeg` on PATH,
+  `Pillow`, `numpy`). The app builds and runs without them;
+- This fork was also built with a plain virtual environment:
+  `python -m venv .venv && .venv\Scripts\pip install -r` deps, then
+  `python -m pip install pyinstaller`, then
+  `pyinstaller scripts/windows/openfreebuds_portable.spec` (portable) or
+  `pyinstaller scripts/windows/openfreebuds.spec` + `makensis` for the installer;
+- Tests: `python -m pytest openfreebuds/test openfreebuds/driver/huawei/test openfreebuds_qt/tray/test_battery.py`.
 
-1. Obtain dependencies: `pdm install`;
-2. Try to run it: `just start`;
-3. Make release binary:
-  - Windows: `just win32`;
-  - Linux: `just debian fedora`;
-  - macOS: `just macos`.
+## License and credits
+
+- The application is licensed under **GPL-3.0**, see [LICENSE](./LICENSE).
+  The fork keeps the same license as upstream.
+- **Original project:** <https://github.com/melianmiko/OpenFreebuds> by
+  MelianMiko. If you like this app, support the original author.
+- **Fork author:** [MrRedFoxxx](https://github.com/MrRedFoxxx).
+
+### Reuse of this fork's changes
+
+The fork author does **not** claim any additional rights on the changes made
+here. MelianMiko (the original author) — and anyone else — is welcome to use,
+copy, modify, merge, publish and redistribute any part of this fork under the
+terms of GPL-3.0, without asking for permission. Attribution is appreciated but
+not required beyond what the license says.
+
+### Third-party assets
+
+This repository does **not** contain HUAWEI product renders. The connect-popup
+art is downloaded by the user from HUAWEI's publicly accessible device resource
+CDN with `scripts/fetch_popup_clips.py`; the generated files are ignored by git
+and stay on the user's machine (see
+[assets/popup/README.md](./openfreebuds_qt/assets/popup/README.md)).
+
+- Those files are **copyright HUAWEI** and are not covered by GPL-3.0;
+- This fork neither redistributes nor licenses them — whoever downloads them is
+  responsible for how they are used;
+- All device names and trademarks belong to their respective owners.
+
+`README_zh-CN.md` is the Chinese translation maintained by the upstream project.

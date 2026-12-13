@@ -53,10 +53,13 @@ class OfbHuaweiAbstractTapActionHandler(OfbDriverHandlerHuawei):
             out = []
             seen = set()
             for v in value:
-                act = self._options.get(v, str(v))
-                if act not in seen:
-                    seen.add(act)
-                    out.append(act)
+                act = self._options.get(v)
+                # skip codes without a known name: showing raw numbers in the
+                # dropdown is useless for the user
+                if act is None or act in seen:
+                    continue
+                seen.add(act)
+                out.append(act)
             await self.driver.put_property("action", f"{self.prop_prefix}_options", ",".join(out))
         if len(in_call) == 1 and self.w_in_call:
             value = int.from_bytes(in_call, byteorder="big", signed=True)

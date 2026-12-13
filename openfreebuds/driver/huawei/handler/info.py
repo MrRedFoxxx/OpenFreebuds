@@ -30,6 +30,11 @@ class OfbHuaweiInfoHandler(OfbDriverHandlerHuawei):
     async def on_package(self, package: HuaweiSppPackage):
         out = {}
         for key in package.parameters:
+            if key == 25 and len(package.parameters[key]) == 1:
+                # TLV 0x19: submodel id, which encodes the colourway
+                # (01 white, 07 purple, 0E dark for FreeBuds Pro 5)
+                out["submodel_id"] = package.parameters[key].hex()
+                continue
             if key == 24 and package.parameters[key][0:2] == b"L-":
                 # Per-earphone serial numbers
                 try:

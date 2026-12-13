@@ -12,7 +12,6 @@ class OfbDriverHuaweiPro(OfbDriverHuaweiGeneric):
             OfbHuaweiBatteryHandler(),
             OfbHuaweiAncHandler(w_cancel_lvl=True, w_cancel_dynamic=True, w_voice_boost=True),
             OfbHuaweiActionSwipeGestureHandler(),
-            OfbHuaweiStateInEarHandler(),
             OfbHuaweiActionLongTapSplitHandler(w_right=True),
             OfbHuaweiVoiceLanguageHandler(),
             OfbHuaweiDualConnectHandler(),
